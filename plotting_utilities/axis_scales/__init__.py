@@ -7,7 +7,8 @@ Covers four kinds of axis:
 - compressed ratio axes: asinh or asinh2 of the log ratio, labeled in
   percent, for data from near-total collapse (-99.99999%) to huge increases
   (+10^12%);
-- amount axes (positive, negative or zero) on an asinh or asinh2 scale.
+- amount axes (positive, negative or zero) on an asinh or asinh2 scale;
+- colorbars for ratio data, labeled in percent change (``get_colorbar_ratio``).
 
 Everything public is re-exported here, so callers write e.g.
 
@@ -52,6 +53,7 @@ from .plotting import (
     plot_amounts_arcsinh,
     plot_amounts_shaded_arcsinh,
 )
+from .colorbars import RatioColorbar, get_colorbar_ratio
 
 __all__ = [
     "ASINH_KINDS", "asinh_transform", "asinh_inverse", "choose_ladder_ticks",
@@ -64,4 +66,5 @@ __all__ = [
     "choose_amount_arcsinh_ticks", "get_axis_bounds_and_ticks_arcsinh",
     "RATIO_AXIS_KINDS", "get_axis_bounds_and_ticks", "plot_ratios",
     "plot_ratios_shaded", "plot_amounts_arcsinh", "plot_amounts_shaded_arcsinh",
+    "RatioColorbar", "get_colorbar_ratio",
 ]

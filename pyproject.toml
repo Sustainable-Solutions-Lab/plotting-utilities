@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plotting-utilities"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared matplotlib helpers: compressed (asinh / asinh2) axis scales, and global maps whose contour weight shows statistical confidence"
 readme = "README.md"
 license = "MIT"

@@ -5,7 +5,11 @@ figures with the same code:
 
 - **Axis scales** (`plotting_utilities.axis_scales`): tick marks and bounds for
   compressed (asinh / asinh2) axes, for amounts and for ratios labeled in
-  percent change. Needs only numpy and matplotlib.
+  percent change, and colorbars for ratios labeled the same way. Needs only
+  numpy and matplotlib.
+- **Colormaps** (`plotting_utilities.colormaps`): `SPECTRAL_WHITE`, a Spectral
+  ramp with true white at its centre, for diverging fields where intermediate
+  values matter.
 - **Maps** (`plotting_utilities.maps`): global maps in which the weight of the
   contour lines shows statistical confidence: heavy black where a field is
   significant, light grey where it is not. Needs cartopy (the `maps` extra).
@@ -200,6 +204,7 @@ How to integrate:
 | Ratios, few orders of magnitude | `get_axis_bounds_and_ticks_ratio_pct` | `np.log(r)` | `plot_ratios`, `plot_ratios_shaded` |
 | Ratios, huge range | `get_axis_bounds_and_ticks_ratio_compressed(..., kind='asinh' or 'asinh2')` | `ratio_axis_transform(np.log(r), scale, kind)` | `plot_ratios(..., kind=..., scale=...)`, `plot_ratios_shaded(...)` |
 | Amounts (pos/neg/zero) | `get_axis_bounds_and_ticks_arcsinh(..., kind='asinh' or 'asinh2')` | `amount_to_arcsinh(a, scale, kind)` | `plot_amounts_arcsinh`, `plot_amounts_shaded_arcsinh` |
+| Ratios shown as colors (maps, heatmaps) | `get_colorbar_ratio(r, kind='log', 'asinh' or 'asinh2')` | its `transform(r)` | — |
 
 The inverses are `ratio_axis_inverse`, `arcsinh_to_amount` and, at the lowest
 level, `asinh_transform` / `asinh_inverse`.
@@ -290,6 +295,25 @@ of columns sets the style:
 The amount-data counterparts of `plot_ratios` and `plot_ratios_shaded`, on an
 asinh or asinh2 axis.
 
+#### `get_colorbar_ratio(ratio_data, kind='log', scale=None, symmetric=True, padding=0.0)`
+
+The colorbar counterpart of the ratio axes, for maps and heatmaps of ratios
+(1.0 = no change). Takes the ratios, or just `[min, max]` of the color range
+wanted, and returns `RatioColorbar(transform, norm, ticks, labels)`: color
+`transform(r)` with `norm`, and label the colorbar ticks in percent change.
+`symmetric=True` (the default) centres the color range on 0%, so a diverging
+colormap puts white at no change. `transform` returns NaN for ratios ≤ 0.
+
+```python
+from plotting_utilities.axis_scales import get_colorbar_ratio
+from plotting_utilities.colormaps import SPECTRAL_WHITE
+
+cb = get_colorbar_ratio(ratios)            # or kind='asinh2', scale=0.3
+mesh = ax.pcolormesh(x, y, cb.transform(ratios), cmap=SPECTRAL_WHITE, norm=cb.norm)
+cbar = fig.colorbar(mesh, ticks=cb.ticks, extend='both')
+cbar.set_ticklabels(cb.labels)             # '-50%', '0%', '+100%', ...
+```
+
 ## Maps
 
 `plotting_utilities.maps` draws global maps with the conventions first used in
@@ -307,7 +331,11 @@ asinh or asinh2 axis.
   region. More than one threshold can be given, for example heavier black
   still where p ≤ 0.01.
 - **Diverging fields** (trends, differences) use a diverging colormap such as
-  `RdBu_r` with symmetric bounds, so white is 0.
+  `RdBu_r` or `SPECTRAL_WHITE` (see [Colormaps](#colormaps)) with symmetric
+  bounds, so white is 0.
+- **Ratio fields** (1.0 = no change) are colored by ln(ratio), with a colorbar
+  labeled in percent change (`get_colorbar_ratio`). Its ticks also serve as the
+  contour levels.
 
 ![Two maps of a synthetic trend field with contours whose weight shows confidence](docs/demo_maps.png)
 
@@ -377,6 +405,37 @@ For an AI assistant adding maps to another project: use these functions rather
 than stippling, hatching or `pcolormesh(transform=...)`, and give every panel
 of a figure the same `bound`, so they share colors and contour levels.
 
+## Colormaps
+
+`plotting_utilities.colormaps` holds `SPECTRAL_WHITE`: matplotlib's Spectral
+ramp (red, orange, yellow, green, blue) with pure white at its centre. On a
+diverging field it tells intermediate values apart better than a two-hue map
+such as `RdBu`, because the hue keeps changing along each half, while values
+near the centre still fade to white.
+
+![The same ratio map in RdBu and in SPECTRAL_WHITE](docs/demo_ratio_maps.png)
+
+*The same synthetic ratio field in `RdBu` (left) and `SPECTRAL_WHITE` (right),
+colored by ln(ratio) with a percent-change colorbar (`get_colorbar_ratio`).
+On the right, -30% and -60% differ in hue as well as in depth of color.*
+
+```python
+from plotting_utilities.colormaps import SPECTRAL_WHITE, SPECTRAL_WHITE_R
+
+mesh = ax.pcolormesh(x, y, values, cmap=SPECTRAL_WHITE, vmin=-b, vmax=b)
+```
+
+- Low values are red and high values blue. Use `SPECTRAL_WHITE_R` for the
+  reverse, e.g. warming in red.
+- Give it bounds symmetric about the centre value (0, or a ratio of 1), so
+  that white falls there.
+- Importing the module also registers both with matplotlib, as
+  `"spectral_white"` and `"spectral_white_r"`.
+- Spectral is not designed to be colour-blind safe: red-green colour-blind
+  readers find its red and green sides hard to tell apart. Don't let a
+  figure's message rest on that contrast alone; the percent labels and
+  contours help.
+
 ## Examples
 
 Run these from the repository root:
@@ -387,6 +446,9 @@ Run these from the repository root:
   `plot_ratios_shaded` with 1, 3, 5 and 7 columns. Write to `plots/`.
 - `examples/demo_arcsinh_scatterplot.py`: an asinh scatter plot of amounts.
   Writes to `plots/`.
+- `examples/demo_ratio_maps.py`: a ratio map with a percent-change colorbar,
+  in `RdBu` and `SPECTRAL_WHITE`. Writes `docs/demo_ratio_maps.png`. Needs
+  the `maps` extra.
 - `examples/demo_maps.py`: a map with confidence shown by contour weight, in
   the default style and with three confidence classes. Writes
   `docs/demo_maps.png`. Needs the `maps` extra.
