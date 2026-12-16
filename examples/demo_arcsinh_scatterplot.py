@@ -3,7 +3,7 @@
 import os
 
 import numpy as np
-from axis_scales import plot_amounts_arcsinh
+from plotting_utilities.axis_scales import plot_amounts_arcsinh
 
 os.makedirs("plots", exist_ok=True)
 
@@ -29,7 +29,7 @@ transformed_y = np.arcsinh(y / scale)
 ax.scatter(x, transformed_y, color='steelblue', s=5, zorder=3)
 
 # Override y-axis bounds to cover 99% of data
-from axis_scales import get_axis_bounds_and_ticks_arcsinh
+from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_arcsinh
 bounds, ticks, amount_labels = get_axis_bounds_and_ticks_arcsinh([p_low, p_high], scale=scale)
 ax.set_ylim(bounds)
 ax.set_yticks(ticks)

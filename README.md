@@ -1,9 +1,44 @@
-# axis-scales
+# plotting-utilities
+
+Shared matplotlib helpers, kept in one package so that every project draws its
+figures with the same code:
+
+- **Axis scales** (`plotting_utilities.axis_scales`): tick marks and bounds for
+  compressed (asinh / asinh2) axes, for amounts and for ratios labeled in
+  percent change. Needs only numpy and matplotlib.
+- **Maps** (`plotting_utilities.maps`): global maps in which the weight of the
+  contour lines shows statistical confidence: heavy black where a field is
+  significant, light grey where it is not. Needs cartopy (the `maps` extra).
+
+## Install
+
+```bash
+pip install "plotting-utilities[maps] @ git+https://github.com/Sustainable-Solutions-Lab/plotting-utilities.git"
+```
+
+or, in a `requirements.txt`:
+
+```
+plotting-utilities[maps] @ git+https://github.com/Sustainable-Solutions-Lab/plotting-utilities.git
+```
+
+Leave out `[maps]` if you need only the axis scales; then cartopy is not
+installed. To pin a version, so that figures stay reproducible, append
+`@<tag or commit>` to the URL. To edit the library while using it, clone it and
+run `pip install -e "path/to/plotting-utilities[maps]"`.
+
+Each part is imported on its own:
+
+```python
+from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_ratio_compressed
+from plotting_utilities.maps import draw_field, contour_significant
+```
+
+## Axis scales
 
 Tick marks and axis bounds for **compressed plot axes**: axes that stay linear
 near zero but squeeze the tails, so that small changes and enormous ones can be
-read on the same plot. Built for matplotlib, with only numpy and matplotlib as
-dependencies.
+read on the same plot.
 
 It handles two kinds of data:
 
@@ -21,36 +56,14 @@ and C, which differ by tens of percent, are squashed into a line by the "Wild"
 group, which spans 18 orders of magnitude. asinh (middle) and asinh2 (right)
 keep the interesting range readable and still show every point.*
 
-## Install
-
-```bash
-pip install git+https://github.com/Sustainable-Solutions-Lab/axis-scales.git
-```
-
-or, in a `requirements.txt`:
-
-```
-axis-scales @ git+https://github.com/Sustainable-Solutions-Lab/axis-scales.git
-```
-
-To pin a version, so that figures stay reproducible, append `@<tag or commit>`
-to the URL. To edit the library while using it, clone it and run
-`pip install -e path/to/axis-scales`.
-
-Then import from `axis_scales`:
-
-```python
-from axis_scales import get_axis_bounds_and_ticks_ratio_compressed, ratio_axis_transform
-```
-
-## Quick start
+### Quick start
 
 A ratio axis compressed with asinh2:
 
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
-from axis_scales import get_axis_bounds_and_ticks_ratio_compressed, ratio_axis_transform
+from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_ratio_compressed, ratio_axis_transform
 
 x = np.arange(200)
 ratios = np.exp(np.random.default_rng(0).normal(0, 4, x.size))   # ratio data, 1.0 = no change
@@ -71,9 +84,9 @@ transformed units. A `get_axis_bounds_and_ticks_*` function then supplies the
 limits, the tick positions (in transformed units) and the labels (in original
 units).
 
-## The scales
+### The scales
 
-### Definitions
+#### Definitions
 
 Let `z` be the quantity being compressed and `s > 0` the `scale`:
 
@@ -91,7 +104,7 @@ logarithmically and asinh2 compresses doubly logarithmically.
 Unlike matplotlib's `symlog`, which joins a linear piece to two log pieces,
 these transforms have no kink where the regimes meet.
 
-### What `z` is
+#### What `z` is
 
 - **Amounts:** `z` is the amount itself.
 - **Ratios:** `z = ln(ratio)`, the natural-log ratio, **not** the percent
@@ -100,14 +113,14 @@ these transforms have no kink where the regimes meet.
   symmetric: doubling (+100%) and halving (-50%) sit at `±ln 2`. With
   `kind='log'`, ratio axes plot `z` itself with no compression.
 
-### Choosing `kind`
+#### Choosing `kind`
 
 - `'log'` (ratios only): data spans no more than a few orders of magnitude.
 - `'asinh'`: the tails run a few orders of magnitude past the interesting range.
 - `'asinh2'`: the tails run *many* orders of magnitude past it (e.g. -99.99999%
   to +10¹²%). It gives the region around `±s` a much larger share of the axis.
 
-### Choosing `scale`
+#### Choosing `scale`
 
 `scale` sets where the axis stops being linear: values well inside `±scale` are
 spaced almost evenly, and values beyond it are compressed.
@@ -120,7 +133,7 @@ spaced almost evenly, and values beyond it are compressed.
   `scale = np.percentile(np.abs(data), 97.5)` keeps about 95% of the data in
   the near-linear region.
 
-### Tick placement
+#### Tick placement
 
 Ticks are drawn from ladders of "nice" values: 1, 2, 5 × 10ⁿ for amounts and
 percent increases, and -90%, -99%, -99.9%, … for collapses. For compressed axes
@@ -131,22 +144,22 @@ on a compressed axis, push the outer tick orders of magnitude past the data.
 
 ![Amount data on asinh and asinh2 axes](docs/demo_compressed_amount_axes.png)
 
-## For AI coding assistants
+### For AI coding assistants
 
 This section is for an AI assistant (Claude Code, Codex, Cursor, …) asked to
 use these scales in another project. People may find it useful too. A user
 might write:
 
-> Read the README at https://github.com/Sustainable-Solutions-Lab/axis-scales
+> Read the README at https://github.com/Sustainable-Solutions-Lab/plotting-utilities
 > and put the y-axis of the figures in `plot_results.py` on an asinh2 ratio
 > scale.
 
 How to integrate:
 
 1. **Prefer installing over copying.** Add
-   `axis-scales @ git+https://github.com/Sustainable-Solutions-Lab/axis-scales.git`
-   to the project's dependencies and import from `axis_scales`. If the project
-   can't take a git dependency, copy the whole `axis_scales/` folder into it
+   `plotting-utilities @ git+https://github.com/Sustainable-Solutions-Lab/plotting-utilities.git`
+   to the project's dependencies and import from `plotting_utilities.axis_scales`. If the project
+   can't take a git dependency, copy the whole `plotting_utilities/axis_scales/` folder into it
    and keep its `LICENSE` notice. Its modules import each other relatively.
 2. **Do not reimplement the tick logic.** The transforms are one line each,
    but the tick ladders, the label formatting (e.g. `-99.99999%`,
@@ -155,7 +168,7 @@ How to integrate:
    `get_axis_bounds_and_ticks_ratio_pct` or `get_axis_bounds_and_ticks_arcsinh`.
    Only for a non-matplotlib or non-Python target (plotly, ggplot, JavaScript),
    port the transforms from the table above and port the tick code from
-   `axis_scales/` rather than inventing a new tick scheme.
+   `plotting_utilities/axis_scales/` rather than inventing a new tick scheme.
 3. **Transform the data and plot the transformed values.** Do not use
    `ax.set_yscale(...)` with these functions: the returned ticks and bounds are
    in transformed units. Everything else drawn on the axis must be transformed
@@ -179,7 +192,7 @@ How to integrate:
    band plots. For anything else, use the `get_axis_bounds_and_ticks_*`
    functions with the project's own plotting code.
 
-## Which function for which data
+### Which function for which data
 
 | Data | Ticks and bounds | Transform the data with | Ready-made plots |
 |------|------------------|-------------------------|------------------|
@@ -191,9 +204,9 @@ How to integrate:
 The inverses are `ratio_axis_inverse`, `arcsinh_to_amount` and, at the lowest
 level, `asinh_transform` / `asinh_inverse`.
 
-## API reference
+### API reference
 
-### `get_axis_bounds_and_ticks_ratio_compressed(data, scale, kind='asinh', padding=0.03, symmetric=False, n_ticks=9, min_exponent=0)`
+#### `get_axis_bounds_and_ticks_ratio_compressed(data, scale, kind='asinh', padding=0.03, symmetric=False, n_ticks=9, min_exponent=0)`
 
 For ratio data spanning more range than a plain log axis can show. Takes raw
 ratios and returns `(bounds, ticks, labels)`: bounds and ticks in transformed
@@ -211,14 +224,14 @@ bounds, ticks, labels = get_axis_bounds_and_ticks_ratio_compressed([1e-7, 1e10],
 - `min_exponent=-1` (or lower) adds sub-percent ticks (±0.1%, ±0.2%, ±0.5%) for data well inside ±1%.
 - The lower-level `choose_compressed_ratio_ticks(zmin, zmax, scale, kind)` takes the data range as log ratios.
 
-### `get_axis_bounds_and_ticks_ratio_pct(data, padding=0.0, symmetric=False, buffer=0.05)`
+#### `get_axis_bounds_and_ticks_ratio_pct(data, padding=0.0, symmetric=False, buffer=0.05)`
 
 For ratio data (1.0 = no change, 2.0 = +100%, 0.5 = -50%) on a plain log axis.
 Returns `(bounds, ticks, pct_labels)`: bounds and ticks in `ln(ratio)` units,
 and the tick values as float percents.
 
 ```python
-from axis_scales import get_axis_bounds_and_ticks_ratio_pct, format_percent
+from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_ratio_pct, format_percent
 
 bounds, ticks, pcts = get_axis_bounds_and_ticks_ratio_pct([0.5, 3.0])
 ax.plot(x, np.log(ratios))
@@ -227,14 +240,14 @@ ax.set_yticks(ticks)
 ax.set_yticklabels([format_percent(p) for p in pcts])
 ```
 
-### `get_axis_bounds_and_ticks_arcsinh(data, scale, padding=0.0, symmetric=False, buffer=0.05, kind='asinh')`
+#### `get_axis_bounds_and_ticks_arcsinh(data, scale, padding=0.0, symmetric=False, buffer=0.05, kind='asinh')`
 
 For amount data (positive, negative or zero). Returns
 `(bounds, ticks, amount_labels)`: bounds and ticks in transformed units, and
 the tick values as floats.
 
 ```python
-from axis_scales import get_axis_bounds_and_ticks_arcsinh, amount_to_arcsinh
+from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_arcsinh, amount_to_arcsinh
 
 bounds, ticks, amounts = get_axis_bounds_and_ticks_arcsinh([-5, 100], scale=2, kind='asinh2')
 ax.plot(x, amount_to_arcsinh(values, 2, 'asinh2'))
@@ -243,12 +256,12 @@ ax.set_yticks(ticks)
 ax.set_yticklabels([f'{a:g}' for a in amounts])
 ```
 
-### `get_axis_bounds_and_ticks(data, padding=0.0)`
+#### `get_axis_bounds_and_ticks(data, padding=0.0)`
 
 For linear axes: returns `(bounds, ticks)` with "nice" round tick spacing,
 anchored at zero when the range spans zero.
 
-### `plot_ratios(x_data, ratio_data, x_axis_label, y_axis_label, title, padding=0.05, colors=None, kind='log', scale=None)`
+#### `plot_ratios(x_data, ratio_data, x_axis_label, y_axis_label, title, padding=0.05, colors=None, kind='log', scale=None)`
 
 Plots each column of `ratio_data` (ratios, 1.0 = no change) as a line on a
 ratio axis labeled in percent change. `kind` is `'log'`, `'asinh'` or
@@ -260,7 +273,7 @@ fig, ax = plot_ratios(x, ratios, x_axis_label='Year', y_axis_label='Change',
                       title='Two series', kind='asinh2', scale=0.3)
 ```
 
-### `plot_ratios_shaded(x_data, ratio_data, ..., color=None, kind='log', scale=None)`
+#### `plot_ratios_shaded(x_data, ratio_data, ..., color=None, kind='log', scale=None)`
 
 Plots ratio data with shaded uncertainty bands, in a single color. The number
 of columns sets the style:
@@ -272,10 +285,97 @@ of columns sets the style:
 | 5 | Two nested bands (lighter outer, darker inner) + median line |
 | 7 | Two nested bands + thin outer lines + median line |
 
-### `plot_amounts_arcsinh(x_data, amount_data, scale, ..., colors=None, kind='asinh')` and `plot_amounts_shaded_arcsinh(x_data, amount_data, scale, ..., color=None, kind='asinh')`
+#### `plot_amounts_arcsinh(x_data, amount_data, scale, ..., colors=None, kind='asinh')` and `plot_amounts_shaded_arcsinh(x_data, amount_data, scale, ..., color=None, kind='asinh')`
 
 The amount-data counterparts of `plot_ratios` and `plot_ratios_shaded`, on an
 asinh or asinh2 axis.
+
+## Maps
+
+`plotting_utilities.maps` draws global maps with the conventions first used in
+`amoc-analysis` and `extreme-departures`:
+
+- **Equal Earth projection** (`map_axes`).
+- **Simplified coastlines**: the Natural Earth 110 m set, simplified to about
+  1 degree and without small islands, so vector PDFs stay small
+  (`draw_coastlines`).
+- **Confidence shown by line weight, never by stippling or hatching.** The
+  field is contoured at its colorbar ticks (`colorbar_levels`). Each piece of
+  contour is drawn in heavy black where the field is significant (p ≤ 0.05 by
+  default) and in thin light grey where it is not (`contour_significant`). A
+  contour runs unbroken and changes weight where it leaves the significant
+  region. More than one threshold can be given, for example heavier black
+  still where p ≤ 0.01.
+- **Diverging fields** (trends, differences) use a diverging colormap such as
+  `RdBu_r` with symmetric bounds, so white is 0.
+
+![Two maps of a synthetic trend field with contours whose weight shows confidence](docs/demo_maps.png)
+
+*A synthetic trend field. Left: the default style. Right: three confidence
+classes, with the heaviest lines where p ≤ 0.01. Uncertainty in this example
+grows toward the poles, so the contours turn light grey as they run poleward.*
+
+### Quick start
+
+```python
+import matplotlib.pyplot as plt
+from plotting_utilities.maps import (SIGNIFICANCE_CONTOUR_KEY, colorbar_levels,
+                                     contour_significant, draw_coastlines,
+                                     draw_field, map_axes)
+
+# lat, lon: 1-D cell centres; trend, pvalue: 2-D (lat, lon) arrays
+bound = 2.0
+levels = colorbar_levels(-bound, bound)
+
+fig = plt.figure()
+ax = map_axes(fig, 1, 1, 1)
+mesh = draw_field(ax, lat, lon, trend, cmap="RdBu_r", vmin=-bound, vmax=bound)
+contour_significant(ax, lat, lon, trend, pvalue, levels)
+draw_coastlines(ax)
+fig.colorbar(mesh, ax=ax, orientation="horizontal", ticks=levels)
+ax.set_title(SIGNIFICANCE_CONTOUR_KEY, fontsize=8)
+```
+
+For three confidence classes:
+
+```python
+contour_significant(ax, lat, lon, trend, pvalue, levels,
+                    thresholds=(0.05, 0.01),
+                    colors=("0.75", "black", "black"),
+                    linewidths=(0.4, 0.7, 1.4))
+key = significance_key((0.05, 0.01), ("light grey", "black", "heavy black"))
+```
+
+### Grids
+
+A field is a 2-D `(lat, lon)` array on 1-D `lat` and `lon` cell centres. Pass
+numpy arrays; for an xarray DataArray `da`, pass
+`da["lat"].values, da["lon"].values, da.values`.
+
+- Spacing need not be even, and latitude may run either way.
+- Longitude may run -180 … 180 or 0 … 360. A grid that spans all longitudes is
+  treated as global: it is drawn and contoured across the map's edge meridian,
+  so there is no gap or stray line at the edge, whatever the projection's
+  central longitude.
+- A regional grid must not cross the map's edge meridian (180° on a map
+  centred on 0°). For a Pacific region, use a map centred on the Pacific:
+  `map_axes(fig, 1, 1, 1, projection=ccrs.EqualEarth(central_longitude=180))`.
+
+### Functions
+
+| Function | What it does |
+|----------|--------------|
+| `map_axes(fig, *args, projection=PROJECTION)` | A global map axes (Equal Earth by default); `args` as in `add_subplot`. |
+| `draw_field(ax, lat, lon, field, **kwargs)` | Filled field. Projects the cell corners once and calls `pcolormesh` in map coordinates, much faster than Cartopy's `pcolormesh(transform=...)`. `kwargs` go to `pcolormesh`. |
+| `draw_coastlines(ax, color="black", linewidth=0.5)` | Simplified coastlines. |
+| `colorbar_levels(vmin, vmax, max_ticks=8)` | Round values within the color range: use them as the colorbar ticks and as the contour levels. |
+| `contour_significant(ax, lat, lon, field, pvalue, levels, thresholds=(0.05,), colors=("0.75", "black"), linewidths=(0.4, 0.7))` | Contours whose color and weight show confidence. Each segment takes the p-value of the grid cell nearest its midpoint; a segment midway between cells takes the largest of their p-values, so it is shown as confident only if the cells on both sides are. NaN p-values are ignored. |
+| `contour_levels(ax, lat, lon, field, levels, color="0.75", linewidth=0.4)` | Light contours only, for maps with no significance test. |
+| `significance_key(thresholds=(0.05,), names=("light grey", "black"))` | Legend text, e.g. "black contours: p ≤ 0.05; light grey contours: not significant". `SIGNIFICANCE_CONTOUR_KEY` holds the default. |
+
+For an AI assistant adding maps to another project: use these functions rather
+than stippling, hatching or `pcolormesh(transform=...)`, and give every panel
+of a figure the same `bound`, so they share colors and contour levels.
 
 ## Examples
 
@@ -287,6 +387,9 @@ Run these from the repository root:
   `plot_ratios_shaded` with 1, 3, 5 and 7 columns. Write to `plots/`.
 - `examples/demo_arcsinh_scatterplot.py`: an asinh scatter plot of amounts.
   Writes to `plots/`.
+- `examples/demo_maps.py`: a map with confidence shown by contour weight, in
+  the default style and with three confidence classes. Writes
+  `docs/demo_maps.png`. Needs the `maps` extra.
 
 ## License
 

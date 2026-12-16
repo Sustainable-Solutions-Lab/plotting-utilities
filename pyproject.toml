@@ -1,18 +1,22 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "axis-scales"
-version = "0.1.0"
-description = "Tick marks and bounds for compressed (asinh / asinh2) matplotlib axes, for amounts and for ratios labeled in percent change"
+name = "plotting-utilities"
+version = "0.2.0"
+description = "Shared matplotlib helpers: compressed (asinh / asinh2) axis scales, and global maps whose contour weight shows statistical confidence"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = ["numpy", "matplotlib"]
 
-[project.urls]
-Repository = "https://github.com/Sustainable-Solutions-Lab/axis-scales"
+[project.optional-dependencies]
+maps = ["cartopy", "shapely>=2", "contourpy"]
 
-[tool.setuptools]
-packages = ["axis_scales"]
+[project.urls]
+Repository = "https://github.com/Sustainable-Solutions-Lab/plotting-utilities"
+
+[tool.setuptools.packages.find]
+include = ["plotting_utilities*"]

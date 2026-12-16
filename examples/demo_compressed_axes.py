@@ -10,7 +10,7 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 
-from axis_scales import (format_percent, get_axis_bounds_and_ticks_ratio_pct, get_axis_bounds_and_ticks_ratio_compressed,
+from plotting_utilities.axis_scales import (format_percent, get_axis_bounds_and_ticks_ratio_pct, get_axis_bounds_and_ticks_ratio_compressed,
                          ratio_axis_transform, get_axis_bounds_and_ticks_arcsinh, amount_to_arcsinh)
 
 rng = np.random.default_rng(42)

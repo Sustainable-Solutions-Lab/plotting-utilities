@@ -1,4 +1,4 @@
-"""axis_scales: tick marks and bounds for compressed (asinh / asinh2) plot axes.
+"""plotting_utilities.axis_scales: tick marks and bounds for compressed (asinh / asinh2) plot axes.
 
 Covers four kinds of axis:
 
@@ -11,7 +11,7 @@ Covers four kinds of axis:
 
 Everything public is re-exported here, so callers write e.g.
 
-    from axis_scales import get_axis_bounds_and_ticks_ratio_compressed
+    from plotting_utilities.axis_scales import get_axis_bounds_and_ticks_ratio_compressed
 
 See README.md for the math and for how to choose `scale` and `kind`.
 """

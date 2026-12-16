@@ -3,7 +3,7 @@
 import os
 
 import numpy as np
-from axis_scales import plot_ratios_shaded
+from plotting_utilities.axis_scales import plot_ratios_shaded
 
 os.makedirs("plots", exist_ok=True)
 
